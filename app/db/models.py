@@ -87,6 +87,7 @@ class Payment(Base, TimestampMixin):
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
     card_id: Mapped[int | None] = mapped_column(ForeignKey("payment_cards.id"))
     receipt_file_id: Mapped[str] = mapped_column(String(256))
+    receipt_kind: Mapped[str] = mapped_column(String(16), default="photo")  # photo | document
     receipt_file_unique_id: Mapped[str] = mapped_column(String(128), unique=True)  # blocks duplicate receipts
     status: Mapped[PaymentStatus] = mapped_column(_enum(PaymentStatus), default=PaymentStatus.AWAITING_REVIEW)
     rejection_reason: Mapped[str | None] = mapped_column(Text)

@@ -65,3 +65,44 @@ def my_orders_empty() -> str:
 
 def testimonials_empty() -> str:
     return "💚 هنوز نظری برای نمایش منتشر نشده است."
+
+
+def payment_page(public_id: str, volume_gb: int, price_toman: int, bank: str,
+                 holder: str, card_number: str, instructions: str | None,
+                 expiry_hours: int) -> str:
+    lines = [
+        "✅ <b>سفارش شما ثبت شد</b>\n",
+        f"🔖 شماره سفارش: <code>{public_id}</code>",
+        f"📦 حجم: <b>{volume_gb} گیگابایت</b>",
+        f"💰 مبلغ قابل پرداخت: <b>{format_toman(price_toman)}</b>\n",
+        "💳 <b>اطلاعات واریز (کارت‌به‌کارت)</b>",
+        f"🏦 بانک: {bank}",
+        f"👤 به نام: {holder}",
+        f"💳 شماره کارت:\n<code>{card_number}</code>\n",
+        "ℹ️ در اپلیکیشن بانک مبلغ را به <b>ریال</b> وارد می‌کنید؛ "
+        "دکمه «کپی مبلغ به ریال» همان مقدار را برایتان کپی می‌کند.",
+    ]
+    if instructions:
+        lines.append(f"\n📝 {instructions}")
+    lines.append(f"\n⏳ این سفارش تا {expiry_hours} ساعت معتبر است. "
+                 "پس از واریز، دکمه «ارسال رسید» را بزنید.")
+    return "\n".join(lines)
+
+
+def order_status_text(public_id: str, volume_gb: int, price_toman: int, status) -> str:
+    return (f"📦 <b>سفارش</b> <code>{public_id}</code>\n\n"
+            f"حجم: {volume_gb} گیگابایت\n"
+            f"مبلغ: {format_toman(price_toman)}\n"
+            f"وضعیت: <b>{STATUS_FA[status]}</b>")
+
+
+RECEIPT_PROMPT = "📤 لطفاً تصویر رسید پرداخت خود را ارسال کنید."
+RECEIPT_WRONG_TYPE = "لطفاً رسید را به‌صورت عکس (یا فایل تصویری/PDF) ارسال کنید."
+RECEIPT_RECEIVED = ("✅ رسید شما دریافت شد.\n\nوضعیت پرداخت: <b>در انتظار بررسی مدیر</b>\n"
+                    "پس از بررسی، نتیجه به شما اطلاع داده می‌شود.")
+RECEIPT_DUPLICATE = "این رسید قبلاً ثبت شده است. لطفاً رسید صحیح را ارسال کنید."
+ORDER_NOT_PAYABLE = "این سفارش دیگر قابل پرداخت نیست (منقضی یا لغو شده است)."
+NO_PAYMENT_CARD = ("در حال حاضر امکان پرداخت فعال نیست. "
+                   "لطفاً کمی بعد دوباره تلاش کنید یا با پشتیبانی در تماس باشید.")
+ORDER_CANCELLED = "❌ سفارش لغو شد."
+CANNOT_CANCEL = "این سفارش در حال بررسی است و از اینجا قابل لغو نیست. با پشتیبانی تماس بگیرید."

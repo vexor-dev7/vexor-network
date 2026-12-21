@@ -3,7 +3,8 @@ from aiogram.types import CallbackQuery
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import texts
-from app.bot.keyboards.menus import back_to_menu_kb, package_detail_kb, packages_kb
+from app.bot.keyboards.menus import back_to_menu_kb, packages_kb
+from app.bot.keyboards.orders import confirm_order_kb
 from app.bot.utils import show
 from app.services.packages import get_active_package, list_active_packages
 
@@ -27,4 +28,4 @@ async def package_selected(cb: CallbackQuery, session: AsyncSession) -> None:
         await cb.answer("این پکیج دیگر موجود نیست.", show_alert=True)
         return
     await show(cb, texts.package_summary(package.volume_gb, package.price_toman,
-                                         package.description), package_detail_kb())
+                                         package.description), confirm_order_kb(package.id))

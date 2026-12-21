@@ -1,11 +1,13 @@
 from aiogram import F, Router
 from aiogram.filters import CommandStart
+from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bot import texts
 from app.bot.keyboards.menus import back_to_menu_kb, main_menu_kb, support_kb
+from app.bot.keyboards.orders import my_orders_kb
 from app.bot.utils import show
 from app.core.config import get_settings
 from app.db.enums import FeedbackStatus
@@ -15,13 +17,15 @@ router = Router()
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message) -> None:
+async def cmd_start(message: Message, state: FSMContext) -> None:
+    await state.clear()
     await message.answer(texts.WELCOME,
                          reply_markup=main_menu_kb(get_settings().official_channel_url))
 
 
 @router.callback_query(F.data == "menu:main")
-async def back_to_main(cb: CallbackQuery) -> None:
+async def back_to_main(cb: CallbackQuery, state: FSMContext) -> None:
+    await state.clear()
     await show(cb, texts.WELCOME, main_menu_kb(get_settings().official_channel_url))
 
 
@@ -55,7 +59,7 @@ async def my_orders(cb: CallbackQuery, session: AsyncSession, user: User) -> Non
     for o in orders:
         lines.append(f"• <code>{o.public_id}</code> — {o.volume_gb} گیگابایت — "
                      f"{texts.STATUS_FA[o.status]}")
-    await show(cb, "\n".join(lines), back_to_menu_kb())
+    await show(cb, "\n".join(lines), my_orders_kb(orders))
 
 
 @router.callback_query(F.data == "menu:testimonials")

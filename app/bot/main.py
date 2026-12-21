@@ -5,7 +5,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
-from app.bot.handlers import purchase, start
+from app.bot.handlers import admin, orders, purchase, start
 from app.bot.middlewares import DbSessionMiddleware, UserMiddleware
 from app.core.config import get_settings
 from app.db.base import SessionLocal
@@ -17,8 +17,10 @@ def build_dispatcher() -> Dispatcher:
     dp.update.middleware(DbSessionMiddleware(SessionLocal))
     dp.message.middleware(UserMiddleware())
     dp.callback_query.middleware(UserMiddleware())
+    dp.include_router(admin.router)
     dp.include_router(start.router)
     dp.include_router(purchase.router)
+    dp.include_router(orders.router)
     return dp
 
 

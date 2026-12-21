@@ -40,9 +40,3 @@ def packages_kb(packages: list[Package]) -> InlineKeyboardMarkup:
     b.button(text="🏠 منوی اصلی", callback_data="menu:main")
     b.adjust(1)
     return b.as_markup()
-
-
-def package_detail_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [Btn(text="🔙 بازگشت به پکیج‌ها", callback_data="menu:buy")],
-        [Btn(text="🏠 منوی اصلی", callback_data="menu:main")]])

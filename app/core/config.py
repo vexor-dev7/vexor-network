@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     config_encryption_key: str = ""
     session_cookie_secure: bool = True
     feedback_delay_minutes: int = 60
+    order_expiry_hours: int = 24
 
     @property
     def admin_ids(self) -> set[int]:
