@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+  migrate:
+    build: .
+    env_file: .env
+    depends_on: {db: {condition: service_healthy}}
+    command: alembic upgrade head
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    command: uvicorn app.web.main:app --host 0.0.0.0 --port 8000
+    ports: ["127.0.0.1:8000:8000"]
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on: {migrate: {condition: service_completed_successfully}}
+    command: python -m app.bot.main
+volumes:
+  pgdata:
