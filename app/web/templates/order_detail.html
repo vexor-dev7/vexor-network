@@ -2,18 +2,74 @@
 {% block title %}سفارش {{ order.public_id }}{% endblock %}
 {% block content %}
 <h1>سفارش {{ order.public_id }}</h1>
-<div class="card" style="margin-bottom:18px"><div class="kv">
+<div class="card mb"><div class="kv">
   <div>مشتری</div><div><a href="/customers/{{ user.id }}">{{ user.first_name or '—' }}{% if user.username %} @{{ user.username }}{% endif %}</a> (ID: <span class="num">{{ user.telegram_id }}</span>)</div>
   <div>حجم</div><div>{{ order.volume_gb }} گیگابایت</div>
-  <div>مبلغ</div><div>{{ order.price_toman|toman }} (<span class="num">{{ order.price_rial }}</span> ریال)</div>
+  <div>مبلغ مشتری</div><div>{{ order.price_toman|toman }} (<span class="num">{{ order.price_rial }}</span> ریال)</div>
   <div>وضعیت سفارش</div><div>{{ STATUS_FA[order.status] }}</div>
   <div>وضعیت پرداخت</div><div>{{ PAYMENT_FA[order.payment_status] }}</div>
   <div>تاریخ ثبت</div><div>{{ order.created_at|dt }}</div>
-  <div>انقضا</div><div>{{ order.expires_at|dt }}</div>
+  <div>انقضای پرداخت</div><div>{{ order.expires_at|dt }}</div>
   <div>تحویل کانفیگ</div><div>{{ order.delivered_at|dt }}</div>
 </div></div>
+
+{% if waiting_procurement and can_ops %}
+<div class="card mb">
+  <h2>تهیه کانفیگ از تأمین‌کننده</h2>
+  <p class="muted">کانفیگ را از تأمین‌کننده خریداری کنید و اطلاعات را اینجا وارد کنید. کانفیگ رمزنگاری‌شده ذخیره می‌شود.</p>
+  <form class="stack" method="post" action="/orders/{{ order.public_id }}/procure" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>نام تأمین‌کننده</label><input name="supplier_name" required>
+    <label>مرجع / شماره سفارش تأمین‌کننده (اختیاری)</label><input name="supplier_reference">
+    <label>هزینه خرید (تومان)</label><input class="num" name="cost_toman" type="number" min="0" required>
+    <label>تاریخ خرید (خالی = امروز)</label><input name="purchased_on" type="date">
+    <label>متن کانفیگ</label><textarea name="config_text" required></textarea>
+    <label>تصویر QR (اختیاری، PNG/JPEG)</label><input name="qr_file" type="file" accept="image/png,image/jpeg">
+    <label>راهنمای نصب (اختیاری)</label><textarea name="instructions"></textarea>
+    <button type="submit">تأیید تهیه کانفیگ و ارسال به مشتری</button>
+  </form>
+</div>
+{% endif %}
+
+{% if purchase %}
+<h2>خرید از تأمین‌کننده</h2>
+<div class="tablewrap"><table>
+<tr><th>تأمین‌کننده</th><th>هزینه</th><th>مرجع</th><th>تاریخ خرید</th></tr>
+<tr><td>{{ purchase[1] or '—' }}</td><td>{{ purchase[0].cost_toman|toman }}</td><td>{{ purchase[0].supplier_reference or '—' }}</td><td>{{ purchase[0].purchased_at|dt }}</td></tr>
+</table></div>
+{% endif %}
+
+{% if config %}
+<h2>تحویل کانفیگ</h2>
+<div class="card mb"><div class="kv">
+  <div>کانفیگ</div><div>ذخیره شده (رمزنگاری‌شده؛ در پنل نمایش داده نمی‌شود)</div>
+  <div>QR</div><div>{{ 'دارد' if config.qr_encrypted else 'ندارد' }}</div>
+  <div>تعداد تحویل</div><div>{{ config.delivery_count }}</div>
+  <div>آخرین تحویل</div><div>{{ config.delivered_at|dt }}</div>
+  <div>صف ارسال</div><div>{% if pending %}<span class="badge on">در صف ارسال ({{ pending }})</span>{% elif failed %}<span class="badge bad">ارسال ناموفق</span>{% else %}—{% endif %}</div>
+</div>
+{% if can_ops %}
+<form class="mt" method="post" action="/orders/{{ order.public_id }}/deliver">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <button type="submit">{{ 'ارسال مجدد به مشتری' if config.delivery_count else 'تلاش برای ارسال به مشتری' }}</button>
+</form>{% endif %}
+</div>
+{% endif %}
+
+{% if can_ops and order.status.value not in ('pending_payment', 'receipt_submitted', 'cancelled') %}
+<h2>اطلاعات دستی اشتراک</h2>
+<p class="muted">این مقادیر را خودتان وارد می‌کنید؛ هیچ API تأمین‌کننده‌ای برای تأیید آن‌ها وجود ندارد و برای مشتری با همین عنوان نمایش داده می‌شود.</p>
+<form class="row inline" method="post" action="/orders/{{ order.public_id }}/manual-info">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input name="expiration" type="date" value="{{ order.manual_expiration_date.strftime('%Y-%m-%d') if order.manual_expiration_date else '' }}">
+  <input class="w-md" name="traffic" placeholder="ترافیک باقی‌مانده" value="{{ order.manual_remaining_traffic or '' }}">
+  <input class="w-md" name="sub_status" placeholder="وضعیت اشتراک" value="{{ order.manual_subscription_status or '' }}">
+  <button type="submit">ذخیره</button>
+</form>
+{% endif %}
+
 <h2>پرداخت‌ها</h2>
-<p style="color:var(--muted)">تصویر رسید در تلگرام برای مدیر ارسال می‌شود؛ تأیید و رد پرداخت فعلاً از همان‌جا انجام می‌شود.</p>
+<p class="muted">تصویر رسید در تلگرام برای مدیر ارسال می‌شود؛ تأیید و رد پرداخت فعلاً از همان‌جا انجام می‌شود.</p>
 <div class="tablewrap"><table>
 <tr><th>#</th><th>وضعیت</th><th>دلیل رد</th><th>ثبت</th><th>بررسی</th></tr>
 {% for p in payments %}<tr><td>{{ p.id }}</td><td>{{ PAYMENT_FA[p.status] }}</td><td>{{ p.rejection_reason or '—' }}</td><td>{{ p.created_at|dt }}</td><td>{{ p.reviewed_at|dt }}</td></tr>

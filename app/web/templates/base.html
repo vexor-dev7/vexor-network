@@ -13,6 +13,7 @@
   <a href="/">داشبورد</a>
   <a href="/orders">سفارش‌ها</a>
   <a href="/customers">مشتریان</a>
+  {% if admin.role.value in ('owner', 'operator') %}<a href="/suppliers">تأمین‌کنندگان</a>{% endif %}
   {% if admin.role.value == 'owner' %}<a href="/packages">پکیج‌ها</a><a href="/cards">کارت‌های بانکی</a>{% endif %}
   <form method="post" action="/logout">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">

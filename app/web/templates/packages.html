@@ -2,7 +2,7 @@
 {% block title %}پکیج‌ها{% endblock %}
 {% block content %}
 <h1>مدیریت پکیج‌ها</h1>
-<div class="card" style="margin-bottom:18px">
+<div class="card mb">
   <h2>افزودن پکیج</h2>
   <form class="row inline" method="post" action="/packages">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
@@ -32,5 +32,5 @@
 </form></tr>
 {% else %}<tr><td colspan="6">پکیجی وجود ندارد.</td></tr>{% endfor %}
 </table></div>
-<p style="color:var(--muted)">پکیج غیرفعال در ربات نمایش داده نمی‌شود. تغییر قیمت روی سفارش‌های قبلی اثر ندارد.</p>
+<p class="muted">پکیج غیرفعال در ربات نمایش داده نمی‌شود. تغییر قیمت روی سفارش‌های قبلی اثر ندارد.</p>
 {% endblock %}

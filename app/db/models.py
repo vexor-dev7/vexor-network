@@ -87,7 +87,7 @@ class Payment(Base, TimestampMixin):
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
     card_id: Mapped[int | None] = mapped_column(ForeignKey("payment_cards.id"))
     receipt_file_id: Mapped[str] = mapped_column(String(256))
-    receipt_kind: Mapped[str] = mapped_column(String(16), default="photo")  # photo | document
+    receipt_kind: Mapped[str] = mapped_column(String(16), default="photo", server_default="photo")  # photo | document
     receipt_file_unique_id: Mapped[str] = mapped_column(String(128), unique=True)  # blocks duplicate receipts
     status: Mapped[PaymentStatus] = mapped_column(_enum(PaymentStatus), default=PaymentStatus.AWAITING_REVIEW)
     rejection_reason: Mapped[str | None] = mapped_column(Text)
@@ -122,6 +122,7 @@ class VPNConfiguration(Base, TimestampMixin):
     order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
     config_encrypted: Mapped[str] = mapped_column(Text)      # Fernet token, never plaintext
     qr_file_id: Mapped[str | None] = mapped_column(String(256))
+    qr_encrypted: Mapped[str | None] = mapped_column(Text)   # QR image (base64), Fernet-encrypted
     instructions: Mapped[str | None] = mapped_column(Text)
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     delivery_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -183,6 +184,7 @@ class Notification(Base):
     payload: Mapped[str | None] = mapped_column(Text)
     send_after: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

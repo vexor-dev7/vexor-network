@@ -4,12 +4,12 @@
 <div class="login">
   <div class="card">
     <h1>VEXOR NETWORK</h1>
-    <p style="color:var(--muted)">ورود به پنل مدیریت</p>
+    <p class="muted">ورود به پنل مدیریت</p>
     <form method="post" action="/login">
       <input type="hidden" name="csrf_token" value="{{ csrf }}">
       <input name="username" placeholder="نام کاربری" autocomplete="username" required>
       <input name="password" type="password" placeholder="رمز عبور" autocomplete="current-password" required>
-      <button type="submit" style="width:100%">ورود</button>
+      <button class="wide" type="submit">ورود</button>
     </form>
   </div>
 </div>

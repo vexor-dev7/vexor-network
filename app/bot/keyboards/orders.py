@@ -33,10 +33,14 @@ def my_orders_kb(orders: list[Order]) -> InlineKeyboardMarkup:
     return b.as_markup()
 
 
-def order_view_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [Btn(text="🔙 سرویس‌های من", callback_data="menu:orders")],
-        [Btn(text="🏠 منوی اصلی", callback_data="menu:main")]])
+def order_view_kb(config_order_id: str | None = None) -> InlineKeyboardMarkup:
+    rows = []
+    if config_order_id:
+        rows.append([Btn(text="📥 دریافت دوباره کانفیگ",
+                         callback_data=f"order:config:{config_order_id}")])
+    rows += [[Btn(text="🔙 سرویس‌های من", callback_data="menu:orders")],
+             [Btn(text="🏠 منوی اصلی", callback_data="menu:main")]]
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def admin_review_kb(payment_id: int) -> InlineKeyboardMarkup:

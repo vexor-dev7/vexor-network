@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}تأمین‌کنندگان{% endblock %}
+{% block content %}
+<h1>تأمین‌کنندگان</h1>
+<p class="muted">فقط ثبت دستی. هیچ اتصال خودکاری به تأمین‌کننده وجود ندارد. خریدها هنگام ثبت تهیه کانفیگ در صفحه‌ی سفارش ثبت می‌شوند.</p>
+<div class="card mb">
+  <h2>افزودن تأمین‌کننده</h2>
+  <form class="row inline" method="post" action="/suppliers">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input class="w-md" name="name" placeholder="نام" required>
+    <input class="w-lg" name="contact" placeholder="راه ارتباطی / مرجع">
+    <input class="w-lg" name="notes" placeholder="یادداشت">
+    <button type="submit">افزودن</button>
+  </form>
+</div>
+<div class="tablewrap"><table>
+<tr><th>نام</th><th>ارتباط</th><th>یادداشت</th><th>تعداد خرید</th><th>جمع هزینه</th><th></th></tr>
+{% for s in items %}
+<tr><form class="inline" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <td><input class="w-md" name="name" value="{{ s.name }}"></td>
+  <td><input class="w-lg" name="contact" value="{{ s.contact or '' }}"></td>
+  <td><input class="w-lg" name="notes" value="{{ s.notes or '' }}"></td>
+  <td>{{ totals.get(s.id, (0, 0))[0] }}</td><td>{{ totals.get(s.id, (0, 0))[1]|toman }}</td>
+  <td><button formaction="/suppliers/{{ s.id }}/update" type="submit">ذخیره</button></td>
+</form></tr>
+{% else %}<tr><td colspan="6">تأمین‌کننده‌ای ثبت نشده.</td></tr>{% endfor %}
+</table></div>
+<h2>آخرین خریدها</h2>
+<div class="tablewrap"><table>
+<tr><th>تاریخ</th><th>تأمین‌کننده</th><th>سفارش</th><th>حجم</th><th>هزینه</th><th>مرجع</th></tr>
+{% for p, sname, oid in purchases %}
+<tr><td>{{ p.purchased_at|dt }}</td><td>{{ sname or '—' }}</td>
+<td>{% if oid %}<a href="/orders/{{ oid }}">{{ oid }}</a>{% else %}—{% endif %}</td>
+<td>{{ p.volume_gb }} GB</td><td>{{ p.cost_toman|toman }}</td><td>{{ p.supplier_reference or '—' }}</td></tr>
+{% else %}<tr><td colspan="6">خریدی ثبت نشده.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

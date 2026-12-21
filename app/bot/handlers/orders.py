@@ -1,4 +1,5 @@
 import html
+import logging
 
 from aiogram import Bot, F, Router
 from aiogram.fsm.context import FSMContext
@@ -15,10 +16,14 @@ from app.core.config import get_settings
 from app.core.money import format_toman
 from app.db.enums import OrderStatus
 from app.db.models import Order, User
+from app.bot.delivery import deliver_config
+from app.services import fulfillment
 from app.services import orders as svc
 from app.services.packages import get_active_package
 
 router = Router()
+log = logging.getLogger(__name__)
+_DELIVERED = (OrderStatus.CONFIG_DELIVERED, OrderStatus.COMPLETED)
 
 
 class ReceiptStates(StatesGroup):
@@ -65,8 +70,29 @@ async def view_order(cb: CallbackQuery, session: AsyncSession, user: User) -> No
     if order.status == OrderStatus.PENDING_PAYMENT:
         await _payment_page(cb, session, order)
         return
-    await show(cb, texts.order_status_text(order.public_id, order.volume_gb,
-                                           order.price_toman, order.status), order_view_kb())
+    await show(cb, texts.order_status_text(
+        order.public_id, order.volume_gb, order.price_toman, order.status,
+        order.manual_expiration_date, order.manual_remaining_traffic,
+        order.manual_subscription_status),
+        order_view_kb(order.public_id if order.status in _DELIVERED else None))
+
+
+@router.callback_query(F.data.regexp(r"^order:config:[A-Z0-9-]+$"))
+async def resend_config(cb: CallbackQuery, session: AsyncSession, user: User, bot: Bot) -> None:
+    """Customers can re-fetch only their own, already delivered configuration."""
+    order = await svc.get_order_for_user(session, user, cb.data.split(":", 2)[2])  # type: ignore
+    config = (await fulfillment.get_latest_config(session, order.id)
+              if order and order.status in _DELIVERED else None)
+    if order is None or config is None:
+        await cb.answer("سفارش پیدا نشد.", show_alert=True)
+        return
+    try:
+        await deliver_config(bot, session, config.id, expected_telegram_id=user.telegram_id)
+    except Exception as exc:  # type only: never log config content
+        log.warning("config resend failed: %s", type(exc).__name__)
+        await cb.answer(texts.CONFIG_RESEND_FAILED, show_alert=True)
+        return
+    await cb.answer(texts.CONFIG_RESENT, show_alert=True)
 
 
 @router.callback_query(F.data.regexp(r"^order:cancel:[A-Z0-9-]+$"))

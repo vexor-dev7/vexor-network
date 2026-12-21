@@ -7,6 +7,7 @@ from aiogram.enums import ParseMode
 
 from app.bot.handlers import admin, orders, purchase, start
 from app.bot.middlewares import DbSessionMiddleware, UserMiddleware
+from app.bot.worker import outbox_loop
 from app.core.config import get_settings
 from app.db.base import SessionLocal
 from app.db.seed import seed_packages
@@ -32,7 +33,11 @@ async def main() -> None:
     await seed_packages()
     bot = Bot(settings.bot_token,
               default=DefaultBotProperties(parse_mode=ParseMode.HTML))
-    await build_dispatcher().start_polling(bot)
+    worker = asyncio.create_task(outbox_loop(bot, SessionLocal))
+    try:
+        await build_dispatcher().start_polling(bot)
+    finally:
+        worker.cancel()
 
 
 if __name__ == "__main__":

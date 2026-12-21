@@ -5,7 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import get_session
 from app.db.enums import AdminRole, OrderStatus
-from app.db.models import Administrator, FinancialTransaction, Order, Payment, User
+from app.db.models import (Administrator, FinancialTransaction, Order, Payment, Supplier,
+                           SupplierPurchase, User)
+from app.services.fulfillment import delivery_queue_state, get_latest_config
 from app.services.audit import log_action
 from app.services.stats import dashboard_stats
 from app.web.deps import (ALL_ROLES, flash, like_pattern, render, require_role, verify_csrf)
@@ -62,8 +64,18 @@ async def order_detail(public_id: str, request: Request,
     txs = (await session.execute(select(FinancialTransaction)
                                  .where(FinancialTransaction.order_id == order.id)
                                  .order_by(FinancialTransaction.created_at))).scalars().all()
+    purchase = (await session.execute(
+        select(SupplierPurchase, Supplier.name)
+        .outerjoin(Supplier, SupplierPurchase.supplier_id == Supplier.id)
+        .where(SupplierPurchase.order_id == order.id)
+        .order_by(SupplierPurchase.id.desc()).limit(1))).first()
+    config = await get_latest_config(session, order.id)
+    pending, failed = (await delivery_queue_state(session, config.id)) if config else (0, 0)
     return render(request, "order_detail.html", admin, order=order, user=user,
-                  payments=payments, txs=txs)
+                  payments=payments, txs=txs, purchase=purchase, config=config,
+                  pending=pending, failed=failed,
+                  can_ops=admin.role in (AdminRole.OWNER, AdminRole.OPERATOR),
+                  waiting_procurement=order.status == OrderStatus.WAITING_PROCUREMENT)
 
 
 @router.get("/customers")

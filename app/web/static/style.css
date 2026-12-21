@@ -33,3 +33,6 @@ button.danger{background:var(--err)}
 .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}.kv div:nth-child(odd){color:var(--muted)}
 .pager{display:flex;gap:10px;justify-content:center;margin:10px 0}
 .inline input{width:auto}.inline .w-sm{width:90px}.inline .w-md{width:150px}.inline .w-lg{width:220px}
+
+.mb{margin-bottom:18px}.mt{margin-top:12px}.muted{color:var(--muted)}.wide{width:100%}
+textarea{width:100%;min-height:90px}.stack input,.stack textarea{width:100%;margin-bottom:8px}.stack label{display:block;color:var(--muted);font-size:13px}

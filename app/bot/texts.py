@@ -89,11 +89,24 @@ def payment_page(public_id: str, volume_gb: int, price_toman: int, bank: str,
     return "\n".join(lines)
 
 
-def order_status_text(public_id: str, volume_gb: int, price_toman: int, status) -> str:
-    return (f"📦 <b>سفارش</b> <code>{public_id}</code>\n\n"
-            f"حجم: {volume_gb} گیگابایت\n"
-            f"مبلغ: {format_toman(price_toman)}\n"
-            f"وضعیت: <b>{STATUS_FA[status]}</b>")
+def order_status_text(public_id: str, volume_gb: int, price_toman: int, status,
+                      expiration=None, traffic: str | None = None,
+                      sub_status: str | None = None) -> str:
+    lines = [f"📦 <b>سفارش</b> <code>{public_id}</code>\n",
+             f"حجم: {volume_gb} گیگابایت",
+             f"مبلغ: {format_toman(price_toman)}",
+             f"وضعیت: <b>{STATUS_FA[status]}</b>"]
+    manual = []
+    if expiration:
+        manual.append(f"📅 تاریخ انقضا: {expiration.strftime('%Y-%m-%d')}")
+    if traffic:
+        manual.append(f"📊 ترافیک باقی‌مانده: {traffic}")
+    if sub_status:
+        manual.append(f"🔎 وضعیت اشتراک: {sub_status}")
+    if manual:
+        lines.append("\n" + "\n".join(manual))
+        lines.append("<i>(این مقادیر توسط مدیر ثبت شده‌اند و ممکن است به‌روز نباشند.)</i>")
+    return "\n".join(lines)
 
 
 RECEIPT_PROMPT = "📤 لطفاً تصویر رسید پرداخت خود را ارسال کنید."
@@ -106,3 +119,6 @@ NO_PAYMENT_CARD = ("در حال حاضر امکان پرداخت فعال نیس
                    "لطفاً کمی بعد دوباره تلاش کنید یا با پشتیبانی در تماس باشید.")
 ORDER_CANCELLED = "❌ سفارش لغو شد."
 CANNOT_CANCEL = "این سفارش در حال بررسی است و از اینجا قابل لغو نیست. با پشتیبانی تماس بگیرید."
+
+CONFIG_RESEND_FAILED = "ارسال کانفیگ ناموفق بود. لطفاً با پشتیبانی تماس بگیرید."
+CONFIG_RESENT = "✅ کانفیگ دوباره ارسال شد."

@@ -2,8 +2,8 @@
 {% block title %}کارت‌های بانکی{% endblock %}
 {% block content %}
 <h1>کارت‌های بانکی</h1>
-<p style="color:var(--muted)">فقط اطلاعات لازم برای نمایش مقصد واریز ذخیره می‌شود. هرگز CVV2، تاریخ انقضا یا رمز کارت را وارد نکنید.</p>
-<div class="card" style="margin-bottom:18px">
+<p class="muted">فقط اطلاعات لازم برای نمایش مقصد واریز ذخیره می‌شود. هرگز CVV2، تاریخ انقضا یا رمز کارت را وارد نکنید.</p>
+<div class="card mb">
   <h2>افزودن کارت</h2>
   <form class="row inline" method="post" action="/cards">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">

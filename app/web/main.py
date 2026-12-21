@@ -7,7 +7,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.core.config import get_settings
 from app.web.deps import LoginRequired
-from app.web.routes import auth, catalog, dashboard
+from app.web.routes import auth, catalog, dashboard, fulfillment
 
 settings = get_settings()
 if len(settings.secret_key) < 32 or settings.secret_key.startswith(("CHANGE_ME", "dev-only")):
@@ -42,3 +42,4 @@ app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")
 app.include_router(auth.router)
 app.include_router(dashboard.router)
 app.include_router(catalog.router)
+app.include_router(fulfillment.router)
