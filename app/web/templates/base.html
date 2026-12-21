@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}پنل مدیریت{% endblock %} | VEXOR NETWORK</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if admin %}
+<header class="topbar">
+  <span class="brand">VEXOR <span>NETWORK</span></span>
+  <a href="/">داشبورد</a>
+  <a href="/orders">سفارش‌ها</a>
+  <a href="/customers">مشتریان</a>
+  {% if admin.role.value == 'owner' %}<a href="/packages">پکیج‌ها</a><a href="/cards">کارت‌های بانکی</a>{% endif %}
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="ghost" type="submit">خروج ({{ admin.username }})</button>
+  </form>
+</header>
+{% endif %}
+<main class="container">
+{% for kind, msg in flashes %}<div class="flash {{ kind }}">{{ msg }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

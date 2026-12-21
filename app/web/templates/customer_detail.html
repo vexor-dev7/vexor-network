@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}مشتری{% endblock %}
+{% block content %}
+<h1>{{ user.first_name or 'مشتری' }}</h1>
+<div class="card" style="margin-bottom:18px"><div class="kv">
+  <div>آیدی تلگرام</div><div class="num">{{ user.telegram_id }}</div>
+  <div>یوزرنیم</div><div>{% if user.username %}@{{ user.username }}{% else %}—{% endif %}</div>
+  <div>ثبت‌نام</div><div>{{ user.created_at|dt }}</div>
+  <div>وضعیت</div><div>{% if user.is_blocked %}<span class="badge bad">مسدود</span>{% else %}<span class="badge on">فعال</span>{% endif %}</div>
+</div>
+{% if admin.role.value in ('owner', 'operator') %}
+<form method="post" action="/customers/{{ user.id }}/block" style="margin-top:12px">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <button class="{{ '' if user.is_blocked else 'danger' }}" type="submit">{{ 'رفع مسدودیت' if user.is_blocked else 'مسدود کردن' }}</button>
+</form>{% endif %}
+</div>
+<h2>سابقه خرید</h2>
+<div class="tablewrap"><table>
+<tr><th>سفارش</th><th>حجم</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th></tr>
+{% for o in orders %}<tr><td><a href="/orders/{{ o.public_id }}">{{ o.public_id }}</a></td><td>{{ o.volume_gb }} GB</td><td>{{ o.price_toman|toman }}</td><td>{{ STATUS_FA[o.status] }}</td><td>{{ o.created_at|dt }}</td></tr>
+{% else %}<tr><td colspan="5">سفارشی ندارد.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

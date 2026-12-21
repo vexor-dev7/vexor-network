@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}مشتریان{% endblock %}
+{% block content %}
+<h1>مشتریان</h1>
+<form class="row" method="get" action="/customers">
+  <input name="q" value="{{ q }}" placeholder="آیدی تلگرام، یوزرنیم یا نام">
+  <button type="submit">جستجو</button>
+</form>
+<div class="tablewrap"><table>
+<tr><th>نام</th><th>یوزرنیم</th><th>آیدی تلگرام</th><th>سفارش‌ها</th><th>ثبت‌نام</th><th>وضعیت</th></tr>
+{% for u, n in rows %}
+<tr><td><a href="/customers/{{ u.id }}">{{ u.first_name or '—' }}</a></td><td>{% if u.username %}@{{ u.username }}{% else %}—{% endif %}</td>
+<td class="num">{{ u.telegram_id }}</td><td>{{ n }}</td><td>{{ u.created_at|dt }}</td>
+<td>{% if u.is_blocked %}<span class="badge bad">مسدود</span>{% else %}<span class="badge on">فعال</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">مشتری‌ای پیدا نشد.</td></tr>{% endfor %}
+</table></div>
+<div class="pager">
+  {% if page > 1 %}<a class="btn ghost" href="/customers?q={{ q|urlencode }}&page={{ page - 1 }}">قبلی</a>{% endif %}
+  {% if has_next %}<a class="btn ghost" href="/customers?q={{ q|urlencode }}&page={{ page + 1 }}">بعدی</a>{% endif %}
+</div>
+{% endblock %}

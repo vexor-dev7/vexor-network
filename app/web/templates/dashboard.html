@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+<h1>داشبورد</h1>
+<div class="grid">
+  <div class="card"><div class="n">{{ stats.customers }}</div><div class="l">کل مشتریان</div></div>
+  <div class="card"><div class="n">{{ stats.orders }}</div><div class="l">کل سفارش‌ها</div></div>
+  <div class="card accent"><div class="n">{{ stats.pending_payments }}</div><div class="l">پرداخت‌های در انتظار بررسی</div></div>
+  <div class="card"><div class="n">{{ stats.approved_payments }}</div><div class="l">پرداخت‌های تأییدشده</div></div>
+  <div class="card accent"><div class="n">{{ stats.waiting_procurement }}</div><div class="l">در انتظار تهیه کانفیگ</div></div>
+  <div class="card"><div class="n">{{ stats.awaiting_delivery }}</div><div class="l">کانفیگ تهیه‌شده، در انتظار تحویل</div></div>
+  <div class="card"><div class="n">{{ stats.completed }}</div><div class="l">تحویل‌شده یا تکمیل‌شده</div></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="n">{{ stats.revenue|toman }}</div><div class="l">درآمد (فقط پرداخت‌های تأییدشده)</div></div>
+  <div class="card"><div class="n">{{ stats.supplier_cost|toman }}</div><div class="l">هزینه تأمین‌کننده</div></div>
+  <div class="card accent"><div class="n">{{ stats.profit|toman }}</div><div class="l">سود تخمینی</div></div>
+</div>
+{% endblock %}

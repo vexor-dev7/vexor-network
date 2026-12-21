@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}سفارش {{ order.public_id }}{% endblock %}
+{% block content %}
+<h1>سفارش {{ order.public_id }}</h1>
+<div class="card" style="margin-bottom:18px"><div class="kv">
+  <div>مشتری</div><div><a href="/customers/{{ user.id }}">{{ user.first_name or '—' }}{% if user.username %} @{{ user.username }}{% endif %}</a> (ID: <span class="num">{{ user.telegram_id }}</span>)</div>
+  <div>حجم</div><div>{{ order.volume_gb }} گیگابایت</div>
+  <div>مبلغ</div><div>{{ order.price_toman|toman }} (<span class="num">{{ order.price_rial }}</span> ریال)</div>
+  <div>وضعیت سفارش</div><div>{{ STATUS_FA[order.status] }}</div>
+  <div>وضعیت پرداخت</div><div>{{ PAYMENT_FA[order.payment_status] }}</div>
+  <div>تاریخ ثبت</div><div>{{ order.created_at|dt }}</div>
+  <div>انقضا</div><div>{{ order.expires_at|dt }}</div>
+  <div>تحویل کانفیگ</div><div>{{ order.delivered_at|dt }}</div>
+</div></div>
+<h2>پرداخت‌ها</h2>
+<p style="color:var(--muted)">تصویر رسید در تلگرام برای مدیر ارسال می‌شود؛ تأیید و رد پرداخت فعلاً از همان‌جا انجام می‌شود.</p>
+<div class="tablewrap"><table>
+<tr><th>#</th><th>وضعیت</th><th>دلیل رد</th><th>ثبت</th><th>بررسی</th></tr>
+{% for p in payments %}<tr><td>{{ p.id }}</td><td>{{ PAYMENT_FA[p.status] }}</td><td>{{ p.rejection_reason or '—' }}</td><td>{{ p.created_at|dt }}</td><td>{{ p.reviewed_at|dt }}</td></tr>
+{% else %}<tr><td colspan="5">هنوز رسیدی ثبت نشده.</td></tr>{% endfor %}
+</table></div>
+<h2>تراکنش‌های مالی</h2>
+<div class="tablewrap"><table>
+<tr><th>نوع</th><th>مبلغ</th><th>توضیح</th><th>تاریخ</th></tr>
+{% for t in txs %}<tr><td>{{ t.type.value }}</td><td>{{ t.amount_toman|toman }}</td><td>{{ t.note or '—' }}</td><td>{{ t.created_at|dt }}</td></tr>
+{% else %}<tr><td colspan="4">تراکنشی ثبت نشده.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

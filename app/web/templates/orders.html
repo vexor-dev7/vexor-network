@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}سفارش‌ها{% endblock %}
+{% block content %}
+<h1>سفارش‌ها</h1>
+<form class="row" method="get" action="/orders">
+  <input name="q" value="{{ q }}" placeholder="شماره سفارش، آیدی تلگرام یا نام">
+  <select name="status">
+    <option value="">همه وضعیت‌ها</option>
+    {% for value, label in order_statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button type="submit">جستجو</button>
+</form>
+<div class="tablewrap"><table>
+<tr><th>سفارش</th><th>مشتری</th><th>حجم</th><th>مبلغ</th><th>وضعیت</th><th>پرداخت</th><th>تاریخ</th></tr>
+{% for o, u in rows %}
+<tr>
+  <td><a href="/orders/{{ o.public_id }}">{{ o.public_id }}</a></td>
+  <td><a href="/customers/{{ u.id }}">{{ u.first_name or '—' }}{% if u.username %} @{{ u.username }}{% endif %}</a></td>
+  <td>{{ o.volume_gb }} GB</td><td>{{ o.price_toman|toman }}</td>
+  <td>{{ STATUS_FA[o.status] }}</td><td>{{ PAYMENT_FA[o.payment_status] }}</td><td>{{ o.created_at|dt }}</td>
+</tr>
+{% else %}<tr><td colspan="7">سفارشی پیدا نشد.</td></tr>{% endfor %}
+</table></div>
+<div class="pager">
+  {% if page > 1 %}<a class="btn ghost" href="/orders?q={{ q|urlencode }}&status={{ status }}&page={{ page - 1 }}">قبلی</a>{% endif %}
+  {% if has_next %}<a class="btn ghost" href="/orders?q={{ q|urlencode }}&status={{ status }}&page={{ page + 1 }}">بعدی</a>{% endif %}
+</div>
+{% endblock %}

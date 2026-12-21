@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}کارت‌های بانکی{% endblock %}
+{% block content %}
+<h1>کارت‌های بانکی</h1>
+<p style="color:var(--muted)">فقط اطلاعات لازم برای نمایش مقصد واریز ذخیره می‌شود. هرگز CVV2، تاریخ انقضا یا رمز کارت را وارد نکنید.</p>
+<div class="card" style="margin-bottom:18px">
+  <h2>افزودن کارت</h2>
+  <form class="row inline" method="post" action="/cards">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input class="w-md" name="bank_name" placeholder="نام بانک" required>
+    <input class="w-md" name="holder_name" placeholder="نام صاحب کارت" required>
+    <input class="w-lg num" name="card_number" placeholder="شماره کارت ۱۶ رقمی" maxlength="25" required>
+    <input class="w-lg" name="instructions" placeholder="توضیحات پرداخت (اختیاری)">
+    <label><input type="checkbox" name="make_default" value="1"> پیش‌فرض</label>
+    <button type="submit">افزودن</button>
+  </form>
+</div>
+<div class="tablewrap"><table>
+<tr><th>بانک</th><th>صاحب کارت</th><th>شماره کارت</th><th>توضیحات</th><th>وضعیت</th><th>عملیات</th></tr>
+{% for c in items %}
+<tr><form class="inline" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <td><input class="w-md" name="bank_name" value="{{ c.bank_name }}"></td>
+  <td><input class="w-md" name="holder_name" value="{{ c.holder_name }}"></td>
+  <td><input class="w-lg num" name="card_number" value="{{ c.card_number }}"></td>
+  <td><input class="w-lg" name="instructions" value="{{ c.instructions or '' }}"></td>
+  <td>{% if c.is_default %}<span class="badge on">پیش‌فرض</span> {% endif %}{% if c.is_active %}<span class="badge on">فعال</span>{% else %}<span class="badge off">غیرفعال</span>{% endif %}</td>
+  <td>
+    <button formaction="/cards/{{ c.id }}/update" type="submit">ذخیره</button>
+    <button class="ghost" formaction="/cards/{{ c.id }}/default" type="submit">پیش‌فرض</button>
+    <button class="ghost" formaction="/cards/{{ c.id }}/toggle" type="submit">{{ 'غیرفعال‌سازی' if c.is_active else 'فعال‌سازی' }}</button>
+    <button class="danger" formaction="/cards/{{ c.id }}/delete" type="submit">حذف</button>
+  </td>
+</form></tr>
+{% else %}<tr><td colspan="6">کارتی ثبت نشده.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
