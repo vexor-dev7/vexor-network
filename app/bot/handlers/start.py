@@ -10,6 +10,7 @@ from app.bot.keyboards.menus import back_to_menu_kb, main_menu_kb, support_kb
 from app.bot.keyboards.orders import my_orders_kb
 from app.bot.utils import show
 from app.core.config import get_settings
+from app.services import settings as bot_settings
 from app.db.enums import FeedbackStatus
 from app.db.models import Feedback, Order, User
 
@@ -36,7 +37,7 @@ async def guide(cb: CallbackQuery) -> None:
 
 @router.callback_query(F.data == "menu:support")
 async def support(cb: CallbackQuery) -> None:
-    username = get_settings().support_username.lstrip("@")
+    username = bot_settings.current["support_username"].lstrip("@")
     await show(cb, texts.support_text(username), support_kb(username))
 
 

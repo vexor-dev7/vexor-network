@@ -2,6 +2,7 @@ from aiogram.types import InlineKeyboardButton as Btn, InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.db.models import Package
+from app.services import settings as bot_settings
 from app.core.money import format_toman
 
 
@@ -10,15 +11,17 @@ def valid_url(url: str) -> bool:
 
 
 def main_menu_kb(channel_url: str = "") -> InlineKeyboardMarkup:
-    channel_btn = (Btn(text="📢 کانال رسمی", url=channel_url) if valid_url(channel_url)
-                   else Btn(text="📢 کانال رسمی", callback_data="menu:channel"))
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [Btn(text="🛒 خرید سرویس", callback_data="menu:buy"),
-         Btn(text="📦 سرویس‌های من", callback_data="menu:orders")],
-        [Btn(text="💚 رضایت مشتریان", callback_data="menu:testimonials"),
-         Btn(text="🎧 پشتیبانی", callback_data="menu:support")],
-        [channel_btn, Btn(text="ℹ️ راهنمای استفاده", callback_data="menu:guide")],
-    ])
+    v = bot_settings.current or bot_settings.defaults()
+    url = v["channel_url"]
+    items = []
+    for key in bot_settings.BUTTONS:
+        if v[f"show_{key}"] != "1":
+            continue
+        if key == "channel" and valid_url(url):
+            items.append(Btn(text=v["btn_channel"], url=url))
+        else:
+            items.append(Btn(text=v[f"btn_{key}"], callback_data=f"menu:{key}"))
+    return InlineKeyboardMarkup(inline_keyboard=[items[i:i + 2] for i in range(0, len(items), 2)])
 
 
 def back_to_menu_kb() -> InlineKeyboardMarkup:

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}متن‌ها و دکمه‌ها{% endblock %}
+{% block content %}
+<h1>متن‌ها و دکمه‌ها</h1>
+<form method="post" action="/settings">
+<input type="hidden" name="csrf_token" value="{{ csrf }}">
+<div class="card mb">
+{% for key, meta in texts.items() %}
+<h2>{{ meta[0] }}</h2>
+<textarea class="full" name="{{ key }}" rows="8" dir="auto">{{ v[key] }}</textarea>
+{% endfor %}
+</div>
+<div class="card mb">
+<h2>دکمه‌های منو (تیک = نمایش)</h2>
+{% for key in buttons %}
+<p><input type="checkbox" name="show_{{ key }}" {% if v['show_' ~ key] == '1' %}checked{% endif %}>
+<input class="w-lg" name="btn_{{ key }}" value="{{ v['btn_' ~ key] }}"></p>
+{% endfor %}
+<h2>آیدی پشتیبانی</h2>
+<input class="w-lg" name="support_username" value="{{ v['support_username'] }}" dir="ltr">
+<h2>لینک کانال</h2>
+<input class="w-lg" name="channel_url" value="{{ v['channel_url'] }}" dir="ltr">
+</div>
+<button type="submit">ذخیره</button>
+</form>
+{% endblock %}

@@ -36,3 +36,5 @@ button.danger{background:var(--err)}
 
 .mb{margin-bottom:18px}.mt{margin-top:12px}.muted{color:var(--muted)}.wide{width:100%}
 textarea{width:100%;min-height:90px}.stack input,.stack textarea{width:100%;margin-bottom:8px}.stack label{display:block;color:var(--muted);font-size:13px}
+
+textarea.full { width: 100%; box-sizing: border-box; font: inherit; }

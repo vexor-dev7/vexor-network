@@ -1,6 +1,7 @@
 from aiogram import BaseMiddleware
 from aiogram.types import CallbackQuery, Message
 
+from app.services import settings as bot_settings
 from app.services.users import get_or_create_user
 
 
@@ -13,6 +14,7 @@ class DbSessionMiddleware(BaseMiddleware):
     async def __call__(self, handler, event, data):
         async with self.sessionmaker() as session:
             data["session"] = session
+            await bot_settings.refresh(session)
             return await handler(event, data)
 
 
